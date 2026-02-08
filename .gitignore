@@ -52,4 +52,7 @@ next-env.d.ts
 
 .temp/
 
+# generated images
+public/generated/*.png
+
 BrandChatStudio.zip
