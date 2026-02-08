@@ -1,11 +1,16 @@
 /**
  * @file tambo.ts
- * @description Central configuration file for Tambo components and tools
+ * @description Central configuration — registers Tambo components and tools.
  *
- * This file serves as the central place to register your Tambo components and tools.
- * It exports arrays that will be used by the TamboProvider.
+ * Components:
+ *   - BrandProfileCard  — brand voice / design summary
+ *   - PostPreviewCard   — side-by-side Instagram + LinkedIn post mockups
  *
- * Read more about Tambo at https://tambo.co/docs
+ * Tools:
+ *   - inferBrandProfile    — extract brand info from a brief / URLs
+ *   - saveBrandProfile     — persist a profile to the demo cache
+ *   - loadBrandProfile     — load a cached profile
+ *   - generateBrandedPost  — generate background images + return brand data
  */
 
 import {
@@ -13,71 +18,27 @@ import {
   brandProfileSchema,
 } from "@/components/tambo/brand-profile-card";
 import {
-  ContentPlanList,
-  contentPlanSchema,
-  planItemSchema,
-} from "@/components/tambo/content-plan-list";
-import {
-  PostVariationGrid,
-  postVariationsSchema,
-  variationSchema,
-} from "@/components/tambo/post-variation-grid";
-import {
-  TemplateLayoutGrid,
-  templateGridSchema,
-} from "@/components/tambo/template-layout-grid";
-import {
-  ProactiveSuggestions,
-  proactiveSuggestionsSchema,
-} from "@/components/tambo/proactive-suggestions";
-import {
-  ReviewerScorecard,
-  reviewerScorecardSchema,
-} from "@/components/tambo/reviewer-scorecard";
+  PostPreviewCard,
+  postPreviewCardSchema,
+} from "@/components/tambo/post-preview-card";
 import {
   inferBrandProfile,
   loadBrandProfile,
   saveBrandProfile,
 } from "@/services/brand-profile";
-import {
-  buildContentPlan,
-  generatePostVariations,
-  reviewAndImprovePost,
-} from "@/services/social-planner";
-import { platformSchema } from "@/lib/social-platforms";
-import { generateSocialImage } from "@/services/image-generator";
-import { generateTemplateLayouts } from "@/services/template-engine";
-import { suggestPostIdeas } from "@/services/proactive-suggestions";
-import { buildReviewerScorecard } from "@/services/reviewer-scorecard";
+import { generateBrandedPost } from "@/services/branded-post-generator";
 import type { TamboComponent } from "@tambo-ai/react";
 import { TamboTool } from "@tambo-ai/react";
 import { z } from "zod";
 
-/**
- * tools
- *
- * This array contains all the Tambo tools that are registered for use within the application.
- * Each tool is defined with its name, description, and expected props. The tools
- * can be controlled by AI to dynamically fetch data based on user interactions.
- */
+/* ─────────────────────────── Tools ─────────────────────────────── */
 
 export const tools: TamboTool[] = [
   {
-    name: "generateTemplateLayouts",
-    description:
-      "Create a small set of social template layouts based on brand and use cases.",
-    tool: generateTemplateLayouts,
-    inputSchema: z.object({
-      brandName: z.string().optional(),
-      primaryColors: z.array(z.string()).optional(),
-      useCases: z.array(z.string()).optional(),
-    }),
-    outputSchema: templateGridSchema,
-  },
-  {
     name: "inferBrandProfile",
     description:
-      "Infer a brand profile from a manual brief and optional URLs. Returns a structured brand profile.",
+      "Infer a brand profile from a brief and/or URLs. " +
+      "Returns voice, tone, CTA style, colors, and tagline.",
     tool: inferBrandProfile,
     inputSchema: z.object({
       brandName: z.string().optional(),
@@ -89,7 +50,7 @@ export const tools: TamboTool[] = [
   {
     name: "saveBrandProfile",
     description:
-      "Save a brand profile to a local demo cache for reuse in later requests.",
+      "Save a brand profile to the local demo cache for later reuse.",
     tool: saveBrandProfile,
     inputSchema: z.object({
       brandName: z.string(),
@@ -100,7 +61,7 @@ export const tools: TamboTool[] = [
   {
     name: "loadBrandProfile",
     description:
-      "Load a cached brand profile by name, if it exists in the demo cache.",
+      "Load a saved brand profile by name from the demo cache.",
     tool: loadBrandProfile,
     inputSchema: z.object({
       brandName: z.string(),
@@ -108,133 +69,82 @@ export const tools: TamboTool[] = [
     outputSchema: z.union([brandProfileSchema, z.null()]),
   },
   {
-    name: "buildContentPlan",
+    name: "generateBrandedPost",
     description:
-      "Build a structured multi-platform content plan from intents and constraints.",
-    tool: buildContentPlan,
+      "Generate branded background images for social media posts. " +
+      "Loads the brand profile, builds image prompts, and calls gpt-image-1.5 " +
+      "for the requested platforms. Returns image URLs and brand styling data. " +
+      "Always call this tool before rendering a PostPreviewCard component.",
+    tool: generateBrandedPost,
     inputSchema: z.object({
-      title: z.string(),
-      intents: z.array(z.string()).min(1),
-      platforms: z.array(platformSchema).min(1),
-      constraints: z.string().optional(),
-    }),
-    outputSchema: contentPlanSchema,
-  },
-  {
-    name: "generatePostVariations",
-    description:
-      "Generate multiple post variations for a plan item using a brand profile.",
-    tool: generatePostVariations,
-    inputSchema: z.object({
-      brandProfile: brandProfileSchema,
-      planItem: planItemSchema,
-      count: z.number().min(2).max(3).optional(),
-    }),
-    outputSchema: postVariationsSchema,
-  },
-  {
-    name: "reviewAndImprovePost",
-    description:
-      "Review post variations against explicit criteria and add improvement notes.",
-    tool: reviewAndImprovePost,
-    inputSchema: z.object({
-      variations: z.array(variationSchema).min(1),
-      criteria: z.array(z.string()).optional(),
+      intent: z
+        .string()
+        .describe(
+          "What the post is about, e.g. 'Announce Hack-Nation 2026 hackathon with Super Bowl energy'",
+        ),
+      brandName: z
+        .string()
+        .describe(
+          "Brand name to load profile for, e.g. 'hack-nation'",
+        ),
+      platforms: z
+        .array(z.enum(["instagram", "linkedin"]))
+        .describe("Target platforms to generate images for"),
     }),
     outputSchema: z.object({
-      variations: z.array(variationSchema),
+      instagramImageUrl: z
+        .string()
+        .optional()
+        .describe("Generated background image URL for Instagram"),
+      linkedinImageUrl: z
+        .string()
+        .optional()
+        .describe("Generated background image URL for LinkedIn"),
+      brandName: z.string().describe("The brand name"),
+      primaryColor: z
+        .string()
+        .describe("Primary brand color hex"),
+      secondaryColor: z
+        .string()
+        .describe("Secondary brand color hex"),
+      voice: z
+        .string()
+        .describe("Brand voice description to match in content"),
+      tone: z
+        .string()
+        .describe("Brand tone to match in content"),
+      tagline: z
+        .string()
+        .optional()
+        .describe("Brand tagline if available"),
     }),
   },
-  {
-    name: "buildReviewerScorecard",
-    description:
-      "Build a reviewer scorecard that scores each variation against criteria.",
-    tool: buildReviewerScorecard,
-    inputSchema: z.object({
-      variations: z.array(variationSchema).min(1),
-      criteria: z.array(z.string()).optional(),
-    }),
-    outputSchema: reviewerScorecardSchema,
-  },
-  {
-    name: "suggestPostIdeas",
-    description:
-      "Generate proactive post ideas based on brand and upcoming events.",
-    tool: suggestPostIdeas,
-    inputSchema: z.object({
-      brandName: z.string().optional(),
-      events: z.array(z.string()).optional(),
-      platforms: z.array(platformSchema).optional(),
-    }),
-    outputSchema: proactiveSuggestionsSchema,
-  },
-  {
-    name: "generateSocialImage",
-    description:
-      "Generate a social post background image from a prompt using OpenAI.",
-    tool: generateSocialImage,
-    inputSchema: z.object({
-      prompt: z.string(),
-      size: z
-        .enum(["1024x1024", "1024x1536", "1536x1024"])
-        .optional(),
-    }),
-    outputSchema: z.object({
-      imageUrl: z.string().url(),
-    }),
-  },
-  // Add more tools here
 ];
 
-/**
- * components
- *
- * This array contains all the Tambo components that are registered for use within the application.
- * Each component is defined with its name, description, and expected props. The components
- * can be controlled by AI to dynamically render UI elements based on user interactions.
- */
+/* ────────────────────────── Components ─────────────────────────── */
+
 export const components: TamboComponent[] = [
-  {
-    name: "TemplateLayoutGrid",
-    description:
-      "Displays social post templates and their layout blocks.",
-    component: TemplateLayoutGrid,
-    propsSchema: templateGridSchema,
-  },
-  {
-    name: "ProactiveSuggestions",
-    description:
-      "Shows proactive post ideas aligned with upcoming events.",
-    component: ProactiveSuggestions,
-    propsSchema: proactiveSuggestionsSchema,
-  },
-  {
-    name: "ReviewerScorecard",
-    description:
-      "Displays a reviewer scorecard for post variations.",
-    component: ReviewerScorecard,
-    propsSchema: reviewerScorecardSchema,
-  },
   {
     name: "BrandProfileCard",
     description:
-      "Summarizes a brand voice and design profile for social content generation.",
+      "Summarizes a brand voice and design profile. " +
+      "Use when the user asks about or views brand information.",
     component: BrandProfileCard,
     propsSchema: brandProfileSchema,
   },
   {
-    name: "ContentPlanList",
+    name: "PostPreviewCard",
     description:
-      "Lists planned social posts across platforms with intents and constraints.",
-    component: ContentPlanList,
-    propsSchema: contentPlanSchema,
+      "Displays side-by-side Instagram and LinkedIn branded post mockups " +
+      "with text overlays, captions, hashtags, and quality scores. " +
+      "Use when generating or displaying social media post previews. " +
+      "Always call the generateBrandedPost tool first to get background " +
+      "images and brand data, then render this component with creative " +
+      "content you write based on the brand voice, tone, and user intent. " +
+      "Adapt content per platform: Instagram should be punchy and engaging, " +
+      "LinkedIn should be professional and detailed. " +
+      "For iterations, use the same image URLs but update the text and scores.",
+    component: PostPreviewCard,
+    propsSchema: postPreviewCardSchema,
   },
-  {
-    name: "PostVariationGrid",
-    description:
-      "Shows multiple post variations including captions, overlay text, and prompts.",
-    component: PostVariationGrid,
-    propsSchema: postVariationsSchema,
-  },
-  // Add more components here
 ];

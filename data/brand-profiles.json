@@ -1,13 +1,16 @@
 {
   "hack-nation": {
     "brandName": "Hack-Nation",
-    "voice": "Bold, community-driven, founder-friendly",
-    "tone": "Energetic, optimistic, collaborative",
-    "ctaStyle": "Short, action-oriented, with clear deadlines",
-    "emojiUsage": "Light, celebratory highlights only",
-    "primaryColors": ["#111827", "#7FFFC3"],
-    "secondaryColors": ["#FFE17F", "#F3F4F6"],
-    "tagline": "Build fast. Ship together.",
-    "sources": ["seed"]
+    "voice": "Friendly and community-driven",
+    "tone": "Playful",
+    "ctaStyle": "Direct and action oriented",
+    "emojiUsage": "Minimal emoji usage",
+    "primaryColors": [
+      "#111827"
+    ],
+    "secondaryColors": [
+      "#E5E7EB"
+    ],
+    "tagline": "Hack-Nation is a high-energy, builder-first hackathon community. Announcement post for Hack-Nation 2026 with “Super Bowl"
   }
 }

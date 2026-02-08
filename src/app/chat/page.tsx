@@ -2,22 +2,17 @@
 
 import { MessageThreadFull } from "@/components/tambo/message-thread-full";
 import { useMcpServers } from "@/components/tambo/mcp-config-modal";
-import { PostEditor } from "@/components/tambo/post-editor";
 import { components, tools } from "@/lib/tambo";
 import { TamboProvider } from "@tambo-ai/react";
 
 /**
- * Home page component that renders the Tambo chat interface.
+ * Chat page — the main AI Social Media Agent interface.
  *
- * @remarks
- * The `NEXT_PUBLIC_TAMBO_URL` environment variable specifies the URL of the Tambo server.
- * You do not need to set it if you are using the default Tambo server.
- * It is only required if you are running the API server locally.
- *
- * @see {@link https://github.com/tambo-ai/tambo/blob/main/CONTRIBUTING.md} for instructions on running the API server locally.
+ * The user describes what they want (e.g. "Announce Hack-Nation 2026 for
+ * Instagram and LinkedIn with Super Bowl energy") and the AI generates
+ * branded post mockups inside the chat via the PostPreviewCard component.
  */
 export default function Home() {
-  // Load MCP server configurations
   const mcpServers = useMcpServers();
 
   return (
@@ -28,16 +23,8 @@ export default function Home() {
       tamboUrl={process.env.NEXT_PUBLIC_TAMBO_URL}
       mcpServers={mcpServers}
     >
-      <div className="h-screen space-y-6 overflow-y-auto px-4 pb-12">
-        <MessageThreadFull className="max-w-4xl mx-auto" />
-        <div className="max-w-4xl mx-auto">
-          <PostEditor
-            platform="linkedin"
-            caption="Draft caption goes here. Ask the agent to refine it."
-            overlayText="Overlay headline"
-            cta="Register now"
-          />
-        </div>
+      <div className="h-screen overflow-y-auto">
+        <MessageThreadFull className="mx-auto max-w-5xl" />
       </div>
     </TamboProvider>
   );

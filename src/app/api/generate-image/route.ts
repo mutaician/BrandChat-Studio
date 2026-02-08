@@ -36,11 +36,12 @@ export async function POST(request: Request) {
       },
         body: JSON.stringify({
           model: "gpt-image-1.5",
-        prompt: body.prompt,
-        size: body.size ?? "1024x1024",
-        quality: "medium",
-        n: 1,
-      }),
+          prompt: body.prompt,
+          size: body.size ?? "1024x1024",
+          quality: "medium",
+          output_format: "png",
+          n: 1,
+        }),
       },
     );
 
