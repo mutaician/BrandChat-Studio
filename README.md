@@ -1,131 +1,87 @@
-# Tambo Template
+# BrandChat Studio
 
-This is a starter NextJS app with Tambo hooked up to get your AI app development started quickly.
+An interactive chat interface that generates brand‑aware social posts
+for LinkedIn + Instagram with live, AI‑driven previews.
 
-## Get Started
+## Project Summary (150–300 words)
 
-1. Run `npm create-tambo@latest my-tambo-app` for a new project
+BrandChat Studio helps teams create on‑brand social posts faster without losing
+voice or visual consistency. Social teams often struggle to keep a steady
+posting cadence, adapt content for different platforms, and preserve brand
+tone across campaigns. BrandChat Studio turns a simple intent and brand signal
+(company URL or brief) into ready‑to‑post drafts and visuals inside a chat‑first
+workflow. It infers brand voice and design cues once, caches the profile to
+control costs, then generates platform‑specific copy and preview mockups.
+Users can iterate by describing edits in plain language. The result is a
+junior‑manager‑like assistant that scales post creation while keeping humans
+in the loop.
 
-2. `npm install`
+## Demo Links
 
-3. `npx tambo init`
+- **Demo Video (≤ 60s):** TBD
+- **Tech Video (≤ 60s):** TBD
+- **1‑Page Report (PDF):** TBD
 
-- or rename `example.env.local` to `.env.local` and add your tambo API key you can get for free [here](https://tambo.co/dashboard).
+## Core Features
 
-4. Run `npm run dev` and go to `localhost:3000` to use the app!
+- **Brand inference:** Extracts voice, tone, CTA style, and colors from a URL
+  or brief, then caches the profile for reuse.
+- **Platform‑aware drafts:** Generates LinkedIn vs Instagram copy tailored to
+  each platform’s norms.
+- **Visual previews:** Renders branded mockups with AI‑generated backgrounds.
+- **Chat‑first iteration:** Refine posts with natural language updates.
 
-## Customizing
+## Tech Stack
 
-### Change what components tambo can control
+- Next.js 15 (App Router)
+- React 19 + TypeScript
+- Tambo AI SDK (generative UI + tools)
+- Firecrawl (brand inference via structured scraping)
+- OpenAI Images (background generation)
+- Tailwind CSS v4
 
-You can see how components are registered with tambo in `src/lib/tambo.ts`:
+## Setup
 
-```tsx
-export const components: TamboComponent[] = [
-  {
-    name: "Graph",
-    description:
-      "A component that renders various types of charts (bar, line, pie) using Recharts. Supports customizable data visualization with labels, datasets, and styling options.",
-    component: Graph,
-    propsSchema: graphSchema,
-  },
-  // Add more components here
-];
-```
+1. Install dependencies: `npm install`
+2. Copy `example.env.local` → `.env.local`, then set:
+   - `NEXT_PUBLIC_TAMBO_API_KEY`
+   - `OPENAI_API_KEY`
+   - `FIRECRAWL_API_KEY`
+3. Run: `npm run dev` → `http://localhost:3000`
 
-You can install the graph component into any project with:
+## How To Use (Demo Flow)
 
-```bash
-npx tambo add graph
-```
+1. Ask the assistant to infer a brand from a URL or brief.
+2. Request a post for LinkedIn + Instagram.
+3. Iterate in chat (e.g., “make it more energetic”).
+4. You can edit any part of the post to your liking 
 
-The example Graph component demonstrates several key features:
+## Repository Notes
 
-- Different prop types (strings, arrays, enums, nested objects)
-- Multiple chart types (bar, line, pie)
-- Customizable styling (variants, sizes)
-- Optional configurations (title, legend, colors)
-- Data visualization capabilities
+- `/data/brand-profiles.json` stores cached brand profiles.
+- `/public/generated/` contains generated background images.
+- AI components + tools are registered in `src/lib/tambo.ts`.
 
-Update the `components` array with any component(s) you want tambo to be able to use in a response!
+## Project Architecture
 
-You can find more information about the options [here](https://docs.tambo.co/concepts/generative-interfaces/generative-components)
+### Core Flow
 
-### Add tools for tambo to use
+1. **Brand inference tool** (`inferBrandProfile`) pulls brand voice + colors from
+   a URL/brief (Firecrawl) and caches it.
+2. **Post generation tool** (`generateBrandedPost`) loads the cached profile,
+   builds prompts, and generates branded image backgrounds.
+3. **Generative UI** renders a `BrandProfileCard` or `PostPreviewCard` inside the
+   chat thread via Tambo components.
 
-Tools are defined with `inputSchema` and `outputSchema`:
+### Key Files
 
-```tsx
-export const tools: TamboTool[] = [
-  {
-    name: "globalPopulation",
-    description:
-      "A tool to get global population trends with optional year range filtering",
-    tool: getGlobalPopulationTrend,
-    inputSchema: z.object({
-      startYear: z.number().optional(),
-      endYear: z.number().optional(),
-    }),
-    outputSchema: z.array(
-      z.object({
-        year: z.number(),
-        population: z.number(),
-        growthRate: z.number(),
-      }),
-    ),
-  },
-];
-```
+- `src/lib/tambo.ts` — registers components + tools for the agent.
+- `src/services/brand-profile.ts` — inference, save/load helpers.
+- `src/app/api/brand-profile/*` — cached profile API + Firecrawl inference route.
+- `src/services/branded-post-generator.ts` — image prompt + background generation.
+- `src/components/tambo/*` — generative UI components for chat.
 
-Find more information about tools [here.](https://docs.tambo.co/concepts/tools)
+### Data + Assets
 
-### The Magic of Tambo Requires the TamboProvider
-
-Make sure in the TamboProvider wrapped around your app:
-
-```tsx
-...
-<TamboProvider
-  apiKey={process.env.NEXT_PUBLIC_TAMBO_API_KEY!}
-  components={components} // Array of components to control
-  tools={tools} // Array of tools it can use
->
-  {children}
-</TamboProvider>
-```
-
-In this example we do this in the `Layout.tsx` file, but you can do it anywhere in your app that is a client component.
-
-### Voice input
-
-The template includes a `DictationButton` component using the `useTamboVoice` hook for speech-to-text input.
-
-### MCP (Model Context Protocol)
-
-The template includes MCP support for connecting to external tools and resources. You can use the MCP hooks from `@tambo-ai/react/mcp`:
-
-- `useTamboMcpPromptList` - List available prompts from MCP servers
-- `useTamboMcpPrompt` - Get a specific prompt
-- `useTamboMcpResourceList` - List available resources
-
-See `src/components/tambo/mcp-components.tsx` for example usage.
-
-### Change where component responses are shown
-
-The components used by tambo are shown alongside the message response from tambo within the chat thread, but you can have the result components show wherever you like by accessing the latest thread message's `renderedComponent` field:
-
-```tsx
-const { thread } = useTambo();
-const latestComponent =
-  thread?.messages[thread.messages.length - 1]?.renderedComponent;
-
-return (
-  <div>
-    {latestComponent && (
-      <div className="my-custom-wrapper">{latestComponent}</div>
-    )}
-  </div>
-);
-```
-
-For more detailed documentation, visit [Tambo's official docs](https://docs.tambo.co).
+- `data/brand-profiles.json` — cached brand profiles.
+- `public/generated/` — generated background images.
