@@ -47,70 +47,98 @@ export function BrandProfileCard({
     Boolean(platformGuidance?.instagram) || Boolean(platformGuidance?.linkedin);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
+    <div className="rounded-2xl border border-indigo-100/60 bg-gradient-to-br from-indigo-50/60 via-white to-white p-6 shadow-sm backdrop-blur">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-xl font-semibold text-gray-900">
+          <h3 className="text-xl font-semibold text-slate-900">
             {safeBrandName}
           </h3>
           {tagline ? (
-            <p className="mt-1 text-sm text-gray-600">{tagline}</p>
+            <p className="mt-1 max-w-2xl text-sm text-slate-600">
+              {tagline}
+            </p>
           ) : null}
         </div>
-        <div className="text-xs text-gray-500">Brand Profile</div>
+        <div className="rounded-full border border-indigo-100 bg-white/70 px-3 py-1 text-xs font-medium text-indigo-700">
+          Brand Profile
+        </div>
       </div>
 
-      <div className="mt-4 grid gap-3 text-sm text-gray-700 md:grid-cols-2">
-        <div>
-          <div className="font-medium text-gray-900">Voice</div>
-          <div>{safeVoice}</div>
+      <div className="mt-5 grid gap-3 text-sm text-slate-700 md:grid-cols-2">
+        <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Voice
+          </div>
+          <div className="mt-1 text-sm text-slate-800">{safeVoice}</div>
         </div>
-        <div>
-          <div className="font-medium text-gray-900">Tone</div>
-          <div>{safeTone}</div>
+        <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Tone
+          </div>
+          <div className="mt-1 text-sm text-slate-800">{safeTone}</div>
         </div>
-        <div>
-          <div className="font-medium text-gray-900">CTA Style</div>
-          <div>{safeCtaStyle}</div>
+        <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            CTA Style
+          </div>
+          <div className="mt-1 text-sm text-slate-800">{safeCtaStyle}</div>
         </div>
-        <div>
-          <div className="font-medium text-gray-900">Emoji Usage</div>
-          <div>{safeEmojiUsage}</div>
+        <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Emoji Usage
+          </div>
+          <div className="mt-1 text-sm text-slate-800">{safeEmojiUsage}</div>
         </div>
       </div>
 
       {hasPlatformGuidance ? (
-        <div className="mt-4 grid gap-3 text-sm text-gray-700 md:grid-cols-2">
-          <div>
-            <div className="font-medium text-gray-900">Instagram Guidance</div>
-            <div>{platformGuidance?.instagram ?? "—"}</div>
+        <div className="mt-4 grid gap-3 text-sm text-slate-700 md:grid-cols-2">
+          <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Instagram Guidance
+            </div>
+            <div className="mt-1 text-sm text-slate-800">
+              {platformGuidance?.instagram ?? "—"}
+            </div>
           </div>
-          <div>
-            <div className="font-medium text-gray-900">LinkedIn Guidance</div>
-            <div>{platformGuidance?.linkedin ?? "—"}</div>
+          <div className="rounded-lg border border-slate-200/60 bg-white/70 p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              LinkedIn Guidance
+            </div>
+            <div className="mt-1 text-sm text-slate-800">
+              {platformGuidance?.linkedin ?? "—"}
+            </div>
           </div>
         </div>
       ) : null}
 
       <div className="mt-4">
-        <div className="text-sm font-medium text-gray-900">Colors</div>
+        <div className="text-sm font-semibold text-slate-900">Colors</div>
         <div className="mt-2 flex flex-wrap gap-2">
           {safePrimaryColors.length === 0 ? (
-            <span className="text-xs text-gray-500">No colors provided</span>
+            <span className="text-xs text-slate-500">No colors provided</span>
           ) : null}
           {safePrimaryColors.map((color) => (
             <span
               key={`primary-${color}`}
-              className="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-xs text-slate-700"
             >
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-slate-200"
+                style={{ backgroundColor: color }}
+              />
               {color}
             </span>
           ))}
           {safeSecondaryColors.map((color) => (
             <span
               key={`secondary-${color}`}
-              className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs text-gray-600"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600"
             >
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-slate-200"
+                style={{ backgroundColor: color }}
+              />
               {color}
             </span>
           ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Bookmark,
   Heart,
@@ -21,6 +22,11 @@ type SocialPostMockupProps = {
   brandName?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  headlineSlot?: ReactNode;
+  subtitleSlot?: ReactNode;
+  ctaSlot?: ReactNode;
+  captionSlot?: ReactNode;
+  hashtagsSlot?: ReactNode;
 };
 
 /**
@@ -52,6 +58,11 @@ function InstagramMockup({
   brandName,
   primaryColor = "#111827",
   secondaryColor = "#7FFFC3",
+  headlineSlot,
+  subtitleSlot,
+  ctaSlot,
+  captionSlot,
+  hashtagsSlot,
 }: SocialPostMockupProps) {
   const initial = (brandName ?? "B").charAt(0).toUpperCase();
   const handle = (brandName ?? "brand").toLowerCase().replace(/\s+/g, "_");
@@ -97,36 +108,39 @@ function InstagramMockup({
 
         {/* content at bottom */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-6 pt-16 text-center">
-          {headline && (
-            <h2
-              className="text-xl font-extrabold uppercase leading-tight tracking-wide text-white sm:text-2xl"
-              style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
-            >
-              {headline}
-            </h2>
-          )}
+          {headlineSlot ??
+            (headline ? (
+              <h2
+                className="text-xl font-extrabold uppercase leading-tight tracking-wide text-white sm:text-2xl"
+                style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
+              >
+                {headline}
+              </h2>
+            ) : null)}
 
-          {headline && (
+          {headlineSlot || headline ? (
             <div
               className="mt-3 h-0.5 w-12 rounded-full"
               style={{ backgroundColor: secondaryColor }}
             />
-          )}
+          ) : null}
 
-          {subtitle && (
-            <p className="mt-2 text-sm font-medium text-white/90">
-              {subtitle}
-            </p>
-          )}
+          {subtitleSlot ??
+            (subtitle ? (
+              <p className="mt-2 text-sm font-medium text-white/90">
+                {subtitle}
+              </p>
+            ) : null)}
 
-          {ctaText && (
-            <span
-              className="mt-4 inline-block rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wide"
-              style={{ backgroundColor: secondaryColor, color: primaryColor }}
-            >
-              {ctaText}
-            </span>
-          )}
+          {ctaSlot ??
+            (ctaText ? (
+              <span
+                className="mt-4 inline-block rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wide"
+                style={{ backgroundColor: secondaryColor, color: primaryColor }}
+              >
+                {ctaText}
+              </span>
+            ) : null)}
         </div>
       </div>
 
@@ -140,16 +154,18 @@ function InstagramMockup({
 
       {/* ── Caption area ── */}
       <div className="px-3 pb-3">
-        {caption && (
-          <p className="text-sm text-gray-800">
-            <span className="font-semibold">{handle}</span> {caption}
-          </p>
-        )}
-        {hashtags && hashtags.length > 0 && (
-          <p className="mt-1 text-sm text-blue-500">
-            {hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
-          </p>
-        )}
+        {captionSlot ??
+          (caption ? (
+            <p className="text-sm text-gray-800">
+              <span className="font-semibold">{handle}</span> {caption}
+            </p>
+          ) : null)}
+        {hashtagsSlot ??
+          (hashtags && hashtags.length > 0 ? (
+            <p className="mt-1 text-sm text-blue-500">
+              {hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
+            </p>
+          ) : null)}
       </div>
     </div>
   );
@@ -167,6 +183,11 @@ function LinkedInMockup({
   brandName,
   primaryColor = "#111827",
   secondaryColor = "#7FFFC3",
+  headlineSlot,
+  subtitleSlot,
+  ctaSlot,
+  captionSlot,
+  hashtagsSlot,
 }: SocialPostMockupProps) {
   const initial = (brandName ?? "B").charAt(0).toUpperCase();
   const safeBrandName = brandName ?? "Brand";
@@ -194,14 +215,16 @@ function LinkedInMockup({
 
       {/* ── Caption (LinkedIn shows text above image) ── */}
       <div className="px-4 pb-3">
-        {caption && (
-          <p className="text-sm leading-relaxed text-gray-800">{caption}</p>
-        )}
-        {hashtags && hashtags.length > 0 && (
-          <p className="mt-1.5 text-sm text-blue-600">
-            {hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
-          </p>
-        )}
+        {captionSlot ??
+          (caption ? (
+            <p className="text-sm leading-relaxed text-gray-800">{caption}</p>
+          ) : null)}
+        {hashtagsSlot ??
+          (hashtags && hashtags.length > 0 ? (
+            <p className="mt-1.5 text-sm text-blue-600">
+              {hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
+            </p>
+          ) : null)}
       </div>
 
       {/* ── Image area — landscape ~1.91:1 ── */}
@@ -229,36 +252,39 @@ function LinkedInMockup({
 
         {/* content on the left */}
         <div className="absolute inset-y-0 left-0 flex w-3/5 flex-col justify-center px-6 sm:w-2/3">
-          {headline && (
-            <h2
-              className="text-lg font-extrabold uppercase leading-tight tracking-wide text-white sm:text-xl"
-              style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
-            >
-              {headline}
-            </h2>
-          )}
+          {headlineSlot ??
+            (headline ? (
+              <h2
+                className="text-lg font-extrabold uppercase leading-tight tracking-wide text-white sm:text-xl"
+                style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
+              >
+                {headline}
+              </h2>
+            ) : null)}
 
-          {headline && (
+          {headlineSlot || headline ? (
             <div
               className="mt-2.5 h-0.5 w-10 rounded-full"
               style={{ backgroundColor: secondaryColor }}
             />
-          )}
+          ) : null}
 
-          {subtitle && (
-            <p className="mt-2 text-xs font-medium text-white/90 sm:text-sm">
-              {subtitle}
-            </p>
-          )}
+          {subtitleSlot ??
+            (subtitle ? (
+              <p className="mt-2 text-xs font-medium text-white/90 sm:text-sm">
+                {subtitle}
+              </p>
+            ) : null)}
 
-          {ctaText && (
-            <span
-              className="mt-3 inline-block w-fit rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide"
-              style={{ backgroundColor: secondaryColor, color: primaryColor }}
-            >
-              {ctaText}
-            </span>
-          )}
+          {ctaSlot ??
+            (ctaText ? (
+              <span
+                className="mt-3 inline-block w-fit rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide"
+                style={{ backgroundColor: secondaryColor, color: primaryColor }}
+              >
+                {ctaText}
+              </span>
+            ) : null)}
         </div>
       </div>
 

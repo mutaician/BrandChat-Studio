@@ -420,12 +420,19 @@ const ThreadHistoryList = React.forwardRef<
     if (!threads?.items) return [];
 
     const query = searchQuery.toLowerCase();
-    return threads.items.filter((thread: TamboThread) => {
+    const filtered = threads.items.filter((thread: TamboThread) => {
       const nameMatches = thread.name?.toLowerCase().includes(query) ?? false;
       const idMatches = thread.id.toLowerCase().includes(query);
 
       return idMatches ? true : nameMatches;
     });
+    const deduped = new Map<string, TamboThread>();
+    for (const thread of filtered) {
+      if (!deduped.has(thread.id)) {
+        deduped.set(thread.id, thread);
+      }
+    }
+    return Array.from(deduped.values());
   }, [isCollapsed, threads, searchQuery]);
 
   const handleSwitchThread = async (threadId: string, e?: React.MouseEvent) => {

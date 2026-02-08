@@ -18,7 +18,7 @@ import {
   brandProfileSchema,
 } from "@/components/tambo/brand-profile-card";
 import {
-  PostPreviewCard,
+  InteractablePostPreviewCard,
   postPreviewCardSchema,
 } from "@/components/tambo/post-preview-card";
 import {
@@ -27,6 +27,7 @@ import {
   saveBrandProfile,
 } from "@/services/brand-profile";
 import { generateBrandedPost } from "@/services/branded-post-generator";
+import { rescoreBrandedPost } from "../services/post-rescore";
 import type { TamboComponent } from "@tambo-ai/react";
 import { TamboTool } from "@tambo-ai/react";
 import { z } from "zod";
@@ -122,6 +123,52 @@ export const tools: TamboTool[] = [
         .describe("Brand tagline if available"),
     }),
   },
+  {
+    name: "rescoreBrandedPost",
+    description:
+      "Re-score and adjust social post copy for Instagram and LinkedIn. " +
+      "Use after a user edits text inline to keep scores and related fields aligned.",
+    tool: rescoreBrandedPost,
+    inputSchema: z.object({
+      brandName: z.string().optional(),
+      primaryColor: z.string().optional(),
+      secondaryColor: z.string().optional(),
+      instagram: z
+        .object({
+          headline: z.string().optional(),
+          subtitle: z.string().optional(),
+          ctaText: z.string().optional(),
+          caption: z.string().optional(),
+          hashtags: z.array(z.string()).optional(),
+        })
+        .optional(),
+      linkedin: z
+        .object({
+          headline: z.string().optional(),
+          subtitle: z.string().optional(),
+          ctaText: z.string().optional(),
+          caption: z.string().optional(),
+          hashtags: z.array(z.string()).optional(),
+        })
+        .optional(),
+    }),
+    outputSchema: z.object({
+      instagramHeadline: z.string().optional(),
+      instagramSubtitle: z.string().optional(),
+      instagramCtaText: z.string().optional(),
+      instagramCaption: z.string().optional(),
+      instagramHashtags: z.array(z.string()).optional(),
+      linkedinHeadline: z.string().optional(),
+      linkedinSubtitle: z.string().optional(),
+      linkedinCtaText: z.string().optional(),
+      linkedinCaption: z.string().optional(),
+      linkedinHashtags: z.array(z.string()).optional(),
+      brandFitScore: z.number().optional(),
+      clarityScore: z.number().optional(),
+      ctaScore: z.number().optional(),
+      readabilityScore: z.number().optional(),
+    }),
+  },
 ];
 
 /* ────────────────────────── Components ─────────────────────────── */
@@ -147,7 +194,7 @@ export const components: TamboComponent[] = [
       "Adapt content per platform: Instagram should be punchy and engaging, " +
       "LinkedIn should be professional and detailed. " +
       "For iterations, use the same image URLs but update the text and scores.",
-    component: PostPreviewCard,
+    component: InteractablePostPreviewCard,
     propsSchema: postPreviewCardSchema,
   },
 ];

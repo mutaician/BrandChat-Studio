@@ -1245,28 +1245,27 @@ const MessageInputFileButton = React.forwardRef<
   );
 
   return (
-    <Tooltip content="Attach Images" side="top">
-      <button
-        ref={ref}
-        type="button"
-        onClick={handleClick}
-        className={buttonClasses}
-        aria-label="Attach Images"
-        data-slot="message-input-file-button"
-        {...props}
-      >
-        <Paperclip className="w-4 h-4" />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          onChange={handleFileChange}
-          className="hidden"
-          aria-hidden="true"
-        />
-      </button>
-    </Tooltip>
+    <button
+      ref={ref}
+      type="button"
+      onClick={handleClick}
+      className={buttonClasses}
+      aria-label="Attach Images"
+      title="Attach Images"
+      data-slot="message-input-file-button"
+      {...props}
+    >
+      <Paperclip className="w-4 h-4" />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        onChange={handleFileChange}
+        className="hidden"
+        aria-hidden="true"
+      />
+    </button>
   );
 });
 MessageInputFileButton.displayName = "MessageInput.FileButton";
