@@ -1,8 +1,8 @@
 {
-  "hack-nation": {
-    "brandName": "Hack-Nation",
-    "voice": "Friendly and community-driven",
-    "tone": "Playful",
+  "nack-nation": {
+    "brandName": "Nack Nation",
+    "voice": "Clear and confident",
+    "tone": "Professional",
     "ctaStyle": "Direct and action oriented",
     "emojiUsage": "Minimal emoji usage",
     "primaryColors": [
@@ -11,6 +11,28 @@
     "secondaryColors": [
       "#E5E7EB"
     ],
-    "tagline": "Hack-Nation is a high-energy, builder-first hackathon community. Announcement post for Hack-Nation 2026 with “Super Bowl"
+    "tagline": "Built for momentum.",
+    "platformGuidance": {
+      "instagram": "Keep copy short and punchy; use a strong hook + one clear CTA; minimal emojis; 3–6 niche hashtags.",
+      "linkedin": "Lead with the value/insight, add a short example or proof point, end with a clear CTA; 2–4 relevant hashtags."
+    }
+  },
+  "hack-nation": {
+    "brandName": "Hack Nation",
+    "voice": "Friendly and community-driven",
+    "tone": "Professional",
+    "ctaStyle": "Direct and action oriented",
+    "emojiUsage": "Minimal emoji usage",
+    "primaryColors": [
+      "#111827"
+    ],
+    "secondaryColors": [
+      "#E5E7EB"
+    ],
+    "tagline": "Hack Nation is a community/brand centered on hackathons, builders, and developer innovation. Create a modern, energetic,",
+    "platformGuidance": {
+      "instagram": "Punchy, builder-first hooks. Short lines, strong verbs, 1 clear CTA. Use minimal emojis; prioritize readability. 3–8 focused hashtags.",
+      "linkedin": "Professional but builder-friendly. Start with a strong statement, add 2–4 value bullets, then a clear CTA. Keep it skimmable; avoid emojis."
+    }
   }
 }

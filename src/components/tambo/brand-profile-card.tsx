@@ -9,6 +9,18 @@ export const brandProfileSchema = z.object({
   primaryColors: z.array(z.string()).optional().describe("Primary brand colors"),
   secondaryColors: z.array(z.string()).optional(),
   tagline: z.string().optional(),
+  platformGuidance: z
+    .object({
+      instagram: z
+        .string()
+        .optional()
+        .describe("Instagram tone and structure guidance"),
+      linkedin: z
+        .string()
+        .optional()
+        .describe("LinkedIn tone and structure guidance"),
+    })
+    .optional(),
 });
 
 export type BrandProfileProps = z.infer<typeof brandProfileSchema>;
@@ -22,6 +34,7 @@ export function BrandProfileCard({
   primaryColors,
   secondaryColors,
   tagline,
+  platformGuidance,
 }: BrandProfileProps) {
   const safePrimaryColors = primaryColors ?? [];
   const safeSecondaryColors = secondaryColors ?? [];
@@ -30,6 +43,8 @@ export function BrandProfileCard({
   const safeTone = tone ?? "—";
   const safeCtaStyle = ctaStyle ?? "—";
   const safeEmojiUsage = emojiUsage ?? "—";
+  const hasPlatformGuidance =
+    Boolean(platformGuidance?.instagram) || Boolean(platformGuidance?.linkedin);
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -63,6 +78,19 @@ export function BrandProfileCard({
           <div>{safeEmojiUsage}</div>
         </div>
       </div>
+
+      {hasPlatformGuidance ? (
+        <div className="mt-4 grid gap-3 text-sm text-gray-700 md:grid-cols-2">
+          <div>
+            <div className="font-medium text-gray-900">Instagram Guidance</div>
+            <div>{platformGuidance?.instagram ?? "—"}</div>
+          </div>
+          <div>
+            <div className="font-medium text-gray-900">LinkedIn Guidance</div>
+            <div>{platformGuidance?.linkedin ?? "—"}</div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <div className="text-sm font-medium text-gray-900">Colors</div>

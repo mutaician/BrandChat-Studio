@@ -38,12 +38,14 @@ export const tools: TamboTool[] = [
     name: "inferBrandProfile",
     description:
       "Infer a brand profile from a brief and/or URLs. " +
-      "Returns voice, tone, CTA style, colors, and tagline.",
+      "Returns voice, tone, CTA style, colors, platform guidance, and tagline. " +
+      "Set refresh=true only when the user asks to re-run branding.",
     tool: inferBrandProfile,
     inputSchema: z.object({
       brandName: z.string().optional(),
       brief: z.string().optional(),
       urls: z.array(z.string().url()).optional(),
+      refresh: z.boolean().optional(),
     }),
     outputSchema: brandProfileSchema,
   },
@@ -61,7 +63,8 @@ export const tools: TamboTool[] = [
   {
     name: "loadBrandProfile",
     description:
-      "Load a saved brand profile by name from the demo cache.",
+      "Load a saved brand profile by name from the demo cache. " +
+      "If it returns null, call inferBrandProfile with a brandName and URLs/brief.",
     tool: loadBrandProfile,
     inputSchema: z.object({
       brandName: z.string(),

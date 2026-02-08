@@ -22,6 +22,15 @@ export default function Home() {
       tools={tools}
       tamboUrl={process.env.NEXT_PUBLIC_TAMBO_URL}
       mcpServers={mcpServers}
+      contextHelpers={{
+        brandProfileBehavior: () => ({
+          key: "brandProfileBehavior",
+          value:
+            "For brand inference, call inferBrandProfile with brandName and URLs/brief. " +
+            "Only use refresh=true when the user explicitly asks to update branding. " +
+            "If loadBrandProfile returns null, infer and save a profile, then render BrandProfileCard.",
+        }),
+      }}
     >
       <div className="h-screen overflow-y-auto">
         <MessageThreadFull className="mx-auto max-w-5xl" />

@@ -5,6 +5,14 @@ import { NextResponse } from "next/server";
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "brand-profiles.json");
 
+function normalizeBrandKey(brandName: string) {
+  return brandName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 type BrandProfile = {
   brandName: string;
   voice: string;
@@ -15,6 +23,10 @@ type BrandProfile = {
   secondaryColors?: string[];
   tagline?: string;
   sources?: string[];
+  platformGuidance?: {
+    instagram?: string;
+    linkedin?: string;
+  };
 };
 
 async function readProfiles(): Promise<Record<string, BrandProfile>> {
@@ -42,7 +54,7 @@ export async function GET(request: Request) {
   }
 
   const profiles = await readProfiles();
-  const profile = profiles[brandName.toLowerCase()] ?? null;
+  const profile = profiles[normalizeBrandKey(brandName)] ?? null;
   return NextResponse.json({ profile });
 }
 
@@ -61,7 +73,7 @@ export async function POST(request: Request) {
     }
 
     const profiles = await readProfiles();
-    profiles[body.brandName.toLowerCase()] = body.profile;
+    profiles[normalizeBrandKey(body.brandName)] = body.profile;
     await writeProfiles(profiles);
 
     return NextResponse.json({ saved: true });
