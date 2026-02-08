@@ -9,6 +9,32 @@
  */
 
 import { Graph, graphSchema } from "@/components/tambo/graph";
+import {
+  BrandProfileCard,
+  brandProfileSchema,
+} from "@/components/tambo/brand-profile-card";
+import {
+  ContentPlanList,
+  contentPlanSchema,
+  planItemSchema,
+} from "@/components/tambo/content-plan-list";
+import {
+  PostVariationGrid,
+  postVariationsSchema,
+  variationSchema,
+} from "@/components/tambo/post-variation-grid";
+import {
+  inferBrandProfile,
+  loadBrandProfile,
+  saveBrandProfile,
+} from "@/services/brand-profile";
+import {
+  buildContentPlan,
+  generatePostVariations,
+  reviewAndImprovePost,
+} from "@/services/social-planner";
+import { platformSchema } from "@/lib/social-platforms";
+import { generateSocialImage } from "@/services/image-generator";
 import { DataCard, dataCardSchema } from "@/components/ui/card-data";
 import {
   getCountryPopulations,
@@ -27,6 +53,93 @@ import { z } from "zod";
  */
 
 export const tools: TamboTool[] = [
+  {
+    name: "inferBrandProfile",
+    description:
+      "Infer a brand profile from a manual brief and optional URLs. Returns a structured brand profile.",
+    tool: inferBrandProfile,
+    inputSchema: z.object({
+      brandName: z.string().optional(),
+      brief: z.string().optional(),
+      urls: z.array(z.string().url()).optional(),
+      seedExample: z.boolean().optional(),
+    }),
+    outputSchema: brandProfileSchema,
+  },
+  {
+    name: "saveBrandProfile",
+    description:
+      "Save a brand profile to a local demo cache for reuse in later requests.",
+    tool: saveBrandProfile,
+    inputSchema: z.object({
+      brandName: z.string(),
+      profile: brandProfileSchema,
+    }),
+    outputSchema: z.object({ saved: z.boolean() }),
+  },
+  {
+    name: "loadBrandProfile",
+    description:
+      "Load a cached brand profile by name, if it exists in the demo cache.",
+    tool: loadBrandProfile,
+    inputSchema: z.object({
+      brandName: z.string(),
+    }),
+    outputSchema: z.union([brandProfileSchema, z.null()]),
+  },
+  {
+    name: "buildContentPlan",
+    description:
+      "Build a structured multi-platform content plan from intents and constraints.",
+    tool: buildContentPlan,
+    inputSchema: z.object({
+      title: z.string(),
+      intents: z.array(z.string()).min(1),
+      platforms: z.array(platformSchema).min(1),
+      constraints: z.string().optional(),
+    }),
+    outputSchema: contentPlanSchema,
+  },
+  {
+    name: "generatePostVariations",
+    description:
+      "Generate multiple post variations for a plan item using a brand profile.",
+    tool: generatePostVariations,
+    inputSchema: z.object({
+      brandProfile: brandProfileSchema,
+      planItem: planItemSchema,
+      count: z.number().min(2).max(3).optional(),
+    }),
+    outputSchema: postVariationsSchema,
+  },
+  {
+    name: "reviewAndImprovePost",
+    description:
+      "Review post variations against explicit criteria and add improvement notes.",
+    tool: reviewAndImprovePost,
+    inputSchema: z.object({
+      variations: z.array(variationSchema).min(1),
+      criteria: z.array(z.string()).optional(),
+    }),
+    outputSchema: z.object({
+      variations: z.array(variationSchema),
+    }),
+  },
+  {
+    name: "generateSocialImage",
+    description:
+      "Generate a social post background image from a prompt using OpenAI.",
+    tool: generateSocialImage,
+    inputSchema: z.object({
+      prompt: z.string(),
+      size: z
+        .enum(["1024x1024", "1024x1536", "1536x1024"])
+        .optional(),
+    }),
+    outputSchema: z.object({
+      imageUrl: z.string().url(),
+    }),
+  },
   {
     name: "countryPopulation",
     description:
@@ -84,6 +197,27 @@ export const tools: TamboTool[] = [
  * can be controlled by AI to dynamically render UI elements based on user interactions.
  */
 export const components: TamboComponent[] = [
+  {
+    name: "BrandProfileCard",
+    description:
+      "Summarizes a brand voice and design profile for social content generation.",
+    component: BrandProfileCard,
+    propsSchema: brandProfileSchema,
+  },
+  {
+    name: "ContentPlanList",
+    description:
+      "Lists planned social posts across platforms with intents and constraints.",
+    component: ContentPlanList,
+    propsSchema: contentPlanSchema,
+  },
+  {
+    name: "PostVariationGrid",
+    description:
+      "Shows multiple post variations including captions, overlay text, and prompts.",
+    component: PostVariationGrid,
+    propsSchema: postVariationsSchema,
+  },
   {
     name: "Graph",
     description:
