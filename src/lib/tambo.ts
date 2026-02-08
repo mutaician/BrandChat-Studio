@@ -8,7 +8,6 @@
  * Read more about Tambo at https://tambo.co/docs
  */
 
-import { Graph, graphSchema } from "@/components/tambo/graph";
 import {
   BrandProfileCard,
   brandProfileSchema,
@@ -24,6 +23,18 @@ import {
   variationSchema,
 } from "@/components/tambo/post-variation-grid";
 import {
+  TemplateLayoutGrid,
+  templateGridSchema,
+} from "@/components/tambo/template-layout-grid";
+import {
+  ProactiveSuggestions,
+  proactiveSuggestionsSchema,
+} from "@/components/tambo/proactive-suggestions";
+import {
+  ReviewerScorecard,
+  reviewerScorecardSchema,
+} from "@/components/tambo/reviewer-scorecard";
+import {
   inferBrandProfile,
   loadBrandProfile,
   saveBrandProfile,
@@ -35,11 +46,9 @@ import {
 } from "@/services/social-planner";
 import { platformSchema } from "@/lib/social-platforms";
 import { generateSocialImage } from "@/services/image-generator";
-import { DataCard, dataCardSchema } from "@/components/ui/card-data";
-import {
-  getCountryPopulations,
-  getGlobalPopulationTrend,
-} from "@/services/population-stats";
+import { generateTemplateLayouts } from "@/services/template-engine";
+import { suggestPostIdeas } from "@/services/proactive-suggestions";
+import { buildReviewerScorecard } from "@/services/reviewer-scorecard";
 import type { TamboComponent } from "@tambo-ai/react";
 import { TamboTool } from "@tambo-ai/react";
 import { z } from "zod";
@@ -54,6 +63,18 @@ import { z } from "zod";
 
 export const tools: TamboTool[] = [
   {
+    name: "generateTemplateLayouts",
+    description:
+      "Create a small set of social template layouts based on brand and use cases.",
+    tool: generateTemplateLayouts,
+    inputSchema: z.object({
+      brandName: z.string().optional(),
+      primaryColors: z.array(z.string()).optional(),
+      useCases: z.array(z.string()).optional(),
+    }),
+    outputSchema: templateGridSchema,
+  },
+  {
     name: "inferBrandProfile",
     description:
       "Infer a brand profile from a manual brief and optional URLs. Returns a structured brand profile.",
@@ -62,7 +83,6 @@ export const tools: TamboTool[] = [
       brandName: z.string().optional(),
       brief: z.string().optional(),
       urls: z.array(z.string().url()).optional(),
-      seedExample: z.boolean().optional(),
     }),
     outputSchema: brandProfileSchema,
   },
@@ -126,6 +146,29 @@ export const tools: TamboTool[] = [
     }),
   },
   {
+    name: "buildReviewerScorecard",
+    description:
+      "Build a reviewer scorecard that scores each variation against criteria.",
+    tool: buildReviewerScorecard,
+    inputSchema: z.object({
+      variations: z.array(variationSchema).min(1),
+      criteria: z.array(z.string()).optional(),
+    }),
+    outputSchema: reviewerScorecardSchema,
+  },
+  {
+    name: "suggestPostIdeas",
+    description:
+      "Generate proactive post ideas based on brand and upcoming events.",
+    tool: suggestPostIdeas,
+    inputSchema: z.object({
+      brandName: z.string().optional(),
+      events: z.array(z.string()).optional(),
+      platforms: z.array(platformSchema).optional(),
+    }),
+    outputSchema: proactiveSuggestionsSchema,
+  },
+  {
     name: "generateSocialImage",
     description:
       "Generate a social post background image from a prompt using OpenAI.",
@@ -140,52 +183,6 @@ export const tools: TamboTool[] = [
       imageUrl: z.string().url(),
     }),
   },
-  {
-    name: "countryPopulation",
-    description:
-      "A tool to get population statistics by country with advanced filtering options",
-    tool: getCountryPopulations,
-    inputSchema: z.object({
-      continent: z.string().optional(),
-      sortBy: z.enum(["population", "growthRate"]).optional(),
-      limit: z.number().optional(),
-      order: z.enum(["asc", "desc"]).optional(),
-    }),
-    outputSchema: z.array(
-      z.object({
-        countryCode: z.string(),
-        countryName: z.string(),
-        continent: z.enum([
-          "Asia",
-          "Africa",
-          "Europe",
-          "North America",
-          "South America",
-          "Oceania",
-        ]),
-        population: z.number(),
-        year: z.number(),
-        growthRate: z.number(),
-      }),
-    ),
-  },
-  {
-    name: "globalPopulation",
-    description:
-      "A tool to get global population trends with optional year range filtering",
-    tool: getGlobalPopulationTrend,
-    inputSchema: z.object({
-      startYear: z.number().optional(),
-      endYear: z.number().optional(),
-    }),
-    outputSchema: z.array(
-      z.object({
-        year: z.number(),
-        population: z.number(),
-        growthRate: z.number(),
-      }),
-    ),
-  },
   // Add more tools here
 ];
 
@@ -197,6 +194,27 @@ export const tools: TamboTool[] = [
  * can be controlled by AI to dynamically render UI elements based on user interactions.
  */
 export const components: TamboComponent[] = [
+  {
+    name: "TemplateLayoutGrid",
+    description:
+      "Displays social post templates and their layout blocks.",
+    component: TemplateLayoutGrid,
+    propsSchema: templateGridSchema,
+  },
+  {
+    name: "ProactiveSuggestions",
+    description:
+      "Shows proactive post ideas aligned with upcoming events.",
+    component: ProactiveSuggestions,
+    propsSchema: proactiveSuggestionsSchema,
+  },
+  {
+    name: "ReviewerScorecard",
+    description:
+      "Displays a reviewer scorecard for post variations.",
+    component: ReviewerScorecard,
+    propsSchema: reviewerScorecardSchema,
+  },
   {
     name: "BrandProfileCard",
     description:
@@ -217,20 +235,6 @@ export const components: TamboComponent[] = [
       "Shows multiple post variations including captions, overlay text, and prompts.",
     component: PostVariationGrid,
     propsSchema: postVariationsSchema,
-  },
-  {
-    name: "Graph",
-    description:
-      "A component that renders various types of charts (bar, line, pie) using Recharts. Supports customizable data visualization with labels, datasets, and styling options.",
-    component: Graph,
-    propsSchema: graphSchema,
-  },
-  {
-    name: "DataCard",
-    description:
-      "A component that displays options as clickable cards with links and summaries with the ability to select multiple items.",
-    component: DataCard,
-    propsSchema: dataCardSchema,
   },
   // Add more components here
 ];
